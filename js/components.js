@@ -34,6 +34,7 @@
 
     // Shown nested under "artistic projects".
     var artisticLinks = [
+        { href: 'artistic/noise_floor_archive.html', text: 'noise floor archive', id: 'noise-floor' },
         { href: 'artistic/rains_of_the_anthropocene.html', text: 'rains of the anthropocene', id: 'rains' },
         { href: 'artistic/rooted_structures.html', text: 'rooted structures', id: 'rooted' },
         { href: 'artistic/visual_sequencer.html', text: 'visual sequencer', id: 'sequencer' }

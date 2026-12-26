@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Noise Floor Archive — an interactive soundscape documentary and map of Cluj-Napoca by Andrei Stanciulescu.">
+    <title>Noise Floor Archive | Andrei Stanciulescu</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/noise-floor.css">
+</head>
+<body data-page="artistic" data-sub="noise-floor" class="page--archive">
+<div class="page">
+    <div id="nav-placeholder"></div>
+    <script src="../js/components.js"></script>
+
+    <main class="content">
+
+        <p class="crumbs"><a href="../index.html">home</a> / <a href="../artistic.html">artistic projects</a> / noise floor archive</p>
+
+        <header class="page-head">
+            <h1 class="page-title">Noise Floor Archive</h1>
+            <p class="lede">2026 &middot; interactive soundscape documentary / cluj-napoca</p>
+        </header>
+
+        <table class="meta">
+            <tr><th scope="row">Year</th><td>2026</td></tr>
+            <tr><th scope="row">Location</th><td>Cluj-Napoca, Romania</td></tr>
+            <tr><th scope="row">Medium</th><td>Interactive Web Map / Urban Soundscape Documentary</td></tr>
+            <tr><th scope="row">Stack</th><td>Self-hosted OpenStreetMap Vector Map, HTML5 Audio, Supabase, Cloudflare Turnstile</td></tr>
+        </table>
+
+        <!-- Interactive Map + Docked Audio Player -->
+        <section class="nfa-workspace" aria-label="Interactive soundscape map of Cluj-Napoca">
+            <div class="nfa-toolbar">
+                <div class="nfa-status-group">
+                    <span id="nfa-source-status" class="nfa-badge" aria-live="polite">
+                        <span class="nfa-dot nfa-dot--muted"></span>
+                        <span>initializing archive...</span>
+                    </span>
+                    <span id="nfa-access-badge" class="nfa-badge" aria-live="polite">
+                        <span class="nfa-dot nfa-dot--muted"></span>
+                        <span>access: checking...</span>
+                    </span>
+                </div>
+                <div class="nfa-toolbar-actions">
+                    <button type="button" id="nfa-reset-view" class="nfa-btn">reset view</button>
+                    <button type="button" id="nfa-reload-pins" class="nfa-btn">reload</button>
+                </div>
+            </div>
+
+            <div class="nfa-map-wrap">
+                <div id="nfa-map" class="nfa-map" role="application" aria-label="Map of Cluj-Napoca sound recordings"></div>
+                <div id="nfa-coords" class="nfa-coords" aria-hidden="true">46.7712&deg; N, 23.5880&deg; E</div>
+
+                <div id="nfa-overlay" class="nfa-overlay" hidden>
+                    <div class="nfa-overlay__card">
+                        <p id="nfa-overlay-title" class="nfa-overlay__title">loading archive...</p>
+                        <p id="nfa-overlay-body">Fetching Cluj-Napoca sound pins.</p>
+                        <div id="nfa-overlay-turnstile" class="nfa-turnstile-mount" hidden></div>
+                        <button type="button" id="nfa-overlay-action" class="nfa-btn nfa-btn--primary" hidden>retry</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="nfa-player" class="nfa-player" aria-label="Audio player">
+                <div id="nfa-player-empty" class="nfa-player__empty">
+                    <span>select a numbered pin on the map to listen.</span>
+                    <button type="button" id="nfa-play-first" class="nfa-btn nfa-btn--primary">&#9654; listen to first pin</button>
+                </div>
+
+                <div id="nfa-player-active" hidden>
+                    <div class="nfa-player__head">
+                        <div class="nfa-player__title-wrap">
+                            <span id="nfa-pin-num" class="nfa-player__num">[01]</span>
+                            <h3 id="nfa-pin-road" class="nfa-player__title">Cluj-Napoca</h3>
+                        </div>
+                        <div class="nfa-player__meta">
+                            <span id="nfa-pin-date"></span>
+                            <span id="nfa-pin-date-sep" aria-hidden="true">&middot;</span>
+                            <span id="nfa-pin-coords"></span>
+                            <button type="button" id="nfa-center-pin" class="nfa-btn">locate</button>
+                        </div>
+                    </div>
+
+                    <div class="nfa-player__controls">
+                        <button type="button" id="nfa-play-btn" class="nfa-btn nfa-btn--primary" aria-label="Play recording">&#9654; play</button>
+
+                        <div
+                            id="nfa-scrub"
+                            class="nfa-scrub"
+                            role="slider"
+                            tabindex="0"
+                            aria-label="Audio playback position"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                        >
+                            <div id="nfa-scrub-fill" class="nfa-scrub__fill"></div>
+                            <div id="nfa-scrub-head" class="nfa-scrub__head"></div>
+                            <div class="nfa-scrub__ticks"></div>
+                        </div>
+
+                        <span id="nfa-time" class="nfa-time">00:00 / 00:00</span>
+
+                        <div class="nfa-player__nav">
+                            <button type="button" id="nfa-mute-btn" class="nfa-btn" aria-pressed="false">mute</button>
+                            <button type="button" id="nfa-prev-btn" class="nfa-btn" aria-label="Previous recording">&laquo; prev</button>
+                            <button type="button" id="nfa-next-btn" class="nfa-btn" aria-label="Next recording">next &raquo;</button>
+                        </div>
+                    </div>
+
+                    <p id="nfa-player-notice" class="nfa-player__notice" hidden></p>
+                </div>
+            </div>
+        </section>
+
+        <h2>About this project</h2>
+        <p>
+            The documentary will be presented through a web page with an interactive map of the city.
+            Visitors will be able to click on various locations and listen to a short recording of the ambient sounds in that place.
+        </p>
+        <p>
+            Cities change gradually, and so does their noise. As traffic and urban life evolve, residents quickly normalize the new soundscape and forget what their streets used to sound like.
+        </p>
+        <p>
+            By letting visitors record short clips and pin them directly to the map, the archive reflects the real, unfiltered soundscape of Cluj as experienced by the people who actually live and move through it.
+        </p>
+
+        <!-- Invisible Turnstile mount (only surfaces if Cloudflare requests interaction) -->
+        <div id="nfa-turnstile-mount" class="nfa-turnstile-silent" aria-live="polite"></div>
+
+        <nav class="pager" aria-label="Project navigation">
+            <a href="../artistic.html">&laquo; back to artistic projects</a>
+            <a href="rains_of_the_anthropocene.html">next: rains of the anthropocene &raquo;</a>
+        </nav>
+
+        <div id="footer-placeholder"></div>
+    </main>
+</div>
+
+<script src="../assets/map/cluj-napoca.js"></script>
+<script src="../js/noise-floor/config.js"></script>
+<script src="../js/noise-floor/turnstile.js"></script>
+<script src="../js/noise-floor/supabase.js"></script>
+<script src="../js/noise-floor/audio.js"></script>
+<script src="../js/noise-floor/map.js"></script>
+<script src="../js/noise-floor/app.js"></script>
+</body>
+</html>
